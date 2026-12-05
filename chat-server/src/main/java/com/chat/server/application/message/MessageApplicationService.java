@@ -1,8 +1,8 @@
 package com.chat.server.application.message;
 
 import com.chat.common.exception.BusinessException;
-import com.chat.server.application.dto.request.SendMessageRequest;
-import com.chat.server.application.dto.response.MessageDto;
+import com.chat.api.dto.request.SendMessageRequest;
+import com.chat.api.dto.response.MessageDto;
 import com.chat.server.domain.message.Message;
 import com.chat.server.domain.message.MessageEventPublisher;
 import com.chat.server.domain.message.MessageRepository;
@@ -23,7 +23,7 @@ public class MessageApplicationService {
     private final MessageEventPublisher eventPublisher;
 
     public List<MessageDto> getRecentMessages() {
-        return messageRepository.findRecent(100).stream().map(MessageDto::from).toList();
+        return messageRepository.findRecent(100).stream().map(MessageAssembler::toDto).toList();
     }
 
     public MessageDto sendMessage(Long currentUserId, String currentUsername, SendMessageRequest request) {
@@ -48,6 +48,6 @@ public class MessageApplicationService {
                 .build());
 
         eventPublisher.publishNewMessage(message);
-        return MessageDto.from(message);
+        return MessageAssembler.toDto(message);
     }
 }

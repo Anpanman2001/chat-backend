@@ -1,9 +1,9 @@
 package com.chat.server.application.user;
 
 import com.chat.common.exception.BusinessException;
-import com.chat.server.application.dto.request.AvatarRequest;
-import com.chat.server.application.dto.request.NicknameRequest;
-import com.chat.server.application.dto.response.UserInfo;
+import com.chat.api.dto.request.AvatarRequest;
+import com.chat.api.dto.request.NicknameRequest;
+import com.chat.api.dto.response.UserInfo;
 import com.chat.server.domain.user.User;
 import com.chat.server.domain.user.UserRepository;
 import lombok.RequiredArgsConstructor;

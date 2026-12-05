@@ -1,10 +1,10 @@
 package com.chat.server.application.game;
 
 import com.chat.common.exception.BusinessException;
-import com.chat.server.application.dto.request.ScoreRequest;
-import com.chat.server.application.dto.response.LeaderboardEntry;
-import com.chat.server.application.dto.response.MyRankResponse;
-import com.chat.server.application.dto.response.ScoreSubmitResponse;
+import com.chat.api.dto.request.ScoreRequest;
+import com.chat.api.dto.response.LeaderboardEntry;
+import com.chat.api.dto.response.MyRankResponse;
+import com.chat.api.dto.response.ScoreSubmitResponse;
 import com.chat.server.domain.game.GameScore;
 import com.chat.server.domain.game.GameScoreRepository;
 import com.chat.server.domain.user.User;

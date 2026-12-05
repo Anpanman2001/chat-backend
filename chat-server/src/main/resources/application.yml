@@ -45,6 +45,12 @@ app:
   upload:
     dir: ${UPLOAD_DIR:./uploads}
 
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
 logging:
   level:
     com.chat: INFO

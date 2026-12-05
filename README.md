@@ -8,16 +8,22 @@
 
 ```
 chat-backend-java
-├── chat-common          公共层：异常体系、统一错误响应、JWT 工具
-└── chat-server          主服务
+├── chat-api             对外契约：请求/响应 DTO（com.chat.api.dto）
+├── chat-common          技术基础设施库：异常体系、统一错误响应、JWT 工具
+└── chat-server          主服务（可执行）
     └── src/main/java/com/chat/server
-        ├── interfaces/      控制器（HTTP 入口）
-        ├── application/     应用服务、DTO
-        ├── domain/          领域实体、仓储端口、领域事件端口
-        └── infrastructure/  JPA 适配器、Security、文件上传、Socket.IO 兼容层
+        ├── interfaces/       HTTP 入口，facade/{域}/XxxApi
+        ├── application/      XxxApplicationService + XxxAssembler
+        ├── domain/           领域实体、仓储端口、领域事件端口（零框架依赖）
+        └── infrastructure/   JPA 适配器、Security、配置、Socket.IO 兼容层
 ```
 
 依赖方向：`interfaces → application → domain ← infrastructure`，领域层不依赖任何框架实现。
+跨域只能依赖 `chat-api` 契约与 `chat-common` 技术库，不直接依赖其他业务实现。
+
+接口文档：启动后访问 `/swagger-ui.html`（OpenAPI JSON 在 `/v3/api-docs`）。
+参数校验：DTO 使用 Jakarta Validation 注解，API 入口以 `@Validated` 触发。
+校验失败由 `GlobalExceptionHandler` 统一返回 `{"error": "..."}`。
 
 ## 环境要求
 

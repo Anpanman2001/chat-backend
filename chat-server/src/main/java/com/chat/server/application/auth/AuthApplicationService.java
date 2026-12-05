@@ -2,10 +2,10 @@ package com.chat.server.application.auth;
 
 import com.chat.common.exception.BusinessException;
 import com.chat.common.security.JwtTokenProvider;
-import com.chat.server.application.dto.request.LoginRequest;
-import com.chat.server.application.dto.request.RegisterRequest;
-import com.chat.server.application.dto.response.AuthResponse;
-import com.chat.server.application.dto.response.UserInfo;
+import com.chat.api.dto.request.LoginRequest;
+import com.chat.api.dto.request.RegisterRequest;
+import com.chat.api.dto.response.AuthResponse;
+import com.chat.api.dto.response.UserInfo;
 import com.chat.server.domain.user.User;
 import com.chat.server.domain.user.UserRepository;
 import lombok.RequiredArgsConstructor;
