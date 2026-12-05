@@ -51,8 +51,12 @@ class ApiCompatibilityTest {
                         .content(registerBody))
                 .andExpect(status().isOk())
                 .andReturn();
-        assertThat(objectMapper.readTree(loginResult.getResponse().getContentAsString())
-                .get("token").asText()).isEqualTo(token);
+        JsonNode login = objectMapper.readTree(loginResult.getResponse().getContentAsString());
+        String loginToken = login.get("token").asText();
+        assertThat(loginToken).isNotBlank();
+        assertThat(login.get("user").get("username").asText()).isEqualTo(username);
+        mockMvc.perform(get("/api/user/profile").header("Authorization", "Bearer " + loginToken))
+                .andExpect(status().isOk());
 
         mockMvc.perform(get("/api/messages").header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk());
