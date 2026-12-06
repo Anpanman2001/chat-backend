@@ -10,6 +10,8 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 
+import java.util.List;
+
 /**
  * 用户资料服务契约：供 message / game / user 服务跨域查询用户昵称与头像。
  * 真实实现位于 chat-auth-service 的 InternalUserApi。
@@ -26,6 +28,9 @@ public interface UserFeignClient {
 
     @GetMapping("/by-username/{username}")
     UserInfo getByUsername(@PathVariable("username") String username);
+
+    @GetMapping("/ids")
+    List<Long> getAllUserIds();
 
     @PutMapping("/{userId}/nickname")
     String updateNickname(@PathVariable("userId") Long userId,

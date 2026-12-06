@@ -13,6 +13,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
+
 /**
  * 内部用户资料 API：供 user / message / game 服务通过 Feign 调用。
  * 不对外暴露（网关仅在本服务集群内路由）。
@@ -32,6 +34,11 @@ public class InternalUserApi {
     @GetMapping("/by-username/{username}")
     public UserInfo getByUsername(@PathVariable("username") String username) {
         return userApplicationService.getProfileByUsername(username);
+    }
+
+    @GetMapping("/ids")
+    public List<Long> getAllUserIds() {
+        return userApplicationService.getAllUserIds();
     }
 
     @PutMapping("/{userId}/nickname")

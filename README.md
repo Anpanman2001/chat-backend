@@ -107,6 +107,7 @@ API 路径、状态码、请求/响应字段与旧 Node.js 后端完全一致，
 | GET | `/uploads/**` | 静态图片 |
 | GET | `/api/messages/ai-summary` | 最近消息速览（AI 摘要占位实现） |
 | GET | `/api/messages/sessions` | 会话列表与未读数 |
+| POST | `/api/messages/sessions/{senderId}/read` | 标记某会话已读，204 |
 | GET | `/api/game/stats` | 用户最高分与排名 |
 | GET | `/api/welfare/tasks` | 福利任务列表 |
 | GET | `/api/user/notifications` | 通知列表（当前为空实现） |

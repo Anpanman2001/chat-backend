@@ -6,6 +6,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 
 @Repository
@@ -22,6 +23,11 @@ public class UserRepositoryAdapter implements UserRepository {
     @Override
     public Optional<User> findByUsername(String username) {
         return jpaRepository.findByUsername(username).map(this::toDomain);
+    }
+
+    @Override
+    public List<Long> findAllIds() {
+        return jpaRepository.findAll().stream().map(UserEntity::getId).toList();
     }
 
     @Override

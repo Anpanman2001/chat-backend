@@ -7,6 +7,7 @@ import com.chat.api.dto.response.SessionSummaryDto;
 import com.chat.api.dto.response.UserInfo;
 import com.chat.api.feign.UserFeignClient;
 import com.chat.common.exception.BusinessException;
+import com.chat.message.domain.message.ConversationUnreadRepository;
 import com.chat.message.domain.message.Message;
 import com.chat.message.domain.message.MessageEventPublisher;
 import com.chat.message.domain.message.MessageRepository;
@@ -26,6 +27,7 @@ public class MessageApplicationService {
     private final MessageRepository messageRepository;
     private final MessageEventPublisher eventPublisher;
     private final UserFeignClient userFeignClient;
+    private final ConversationUnreadRepository unreadRepository;
 
     public List<MessageDto> getRecentMessages() {
         return messageRepository.findRecent(100).stream().map(MessageAssembler::toDto).toList();
@@ -33,6 +35,7 @@ public class MessageApplicationService {
 
     public List<SessionSummaryDto> getSessions(Long currentUserId) {
         Map<Long, SessionSummaryDto> sessions = new LinkedHashMap<>();
+        Map<Long, Integer> unread = unreadRepository.findUnreadByUser(currentUserId);
         for (Message message : messageRepository.findRecent(100)) {
             long userId;
             try {
@@ -47,10 +50,19 @@ public class MessageApplicationService {
             String lastMessage = message.getText() != null
                     ? message.getText()
                     : (message.getImageUrl() != null ? "[图片]" : "");
-            sessions.putIfAbsent(userId, new SessionSummaryDto(
-                    userId, nickname, lastMessage, message.getCreatedAt(), 0));
+            // findRecent 按时间升序，put 覆盖保证每个用户保留最新一条
+            sessions.put(userId, new SessionSummaryDto(
+                    userId,
+                    nickname,
+                    lastMessage,
+                    message.getCreatedAt(),
+                    unread.getOrDefault(userId, 0)));
         }
         return List.copyOf(sessions.values());
+    }
+
+    public void markSessionRead(Long currentUserId, Long senderId) {
+        unreadRepository.markRead(currentUserId, senderId);
     }
 
     public AiSummaryDto getAiSummary() {
@@ -94,6 +106,15 @@ public class MessageApplicationService {
                 .senderAvatar(avatar)
                 .createdAt(LocalDateTime.now())
                 .build());
+
+        try {
+            List<Long> recipientIds = userFeignClient.getAllUserIds().stream()
+                    .filter(id -> !id.equals(currentUserId))
+                    .toList();
+            unreadRepository.incrementForRecipients(currentUserId, recipientIds);
+        } catch (Exception ignored) {
+            // 用户列表不可用时不影响消息发送，仅跳过未读计数
+        }
 
         eventPublisher.publishNewMessage(message);
         return MessageAssembler.toDto(message);

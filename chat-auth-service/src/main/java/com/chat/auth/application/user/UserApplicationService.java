@@ -9,6 +9,8 @@ import com.chat.auth.domain.user.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 @Service
 @RequiredArgsConstructor
 public class UserApplicationService {
@@ -33,6 +35,10 @@ public class UserApplicationService {
                 user.getUsername(),
                 user.getNickname(),
                 user.getAvatarUrl());
+    }
+
+    public List<Long> getAllUserIds() {
+        return userRepository.findAllIds();
     }
 
     public String updateNickname(Long userId, NicknameRequest request) {
