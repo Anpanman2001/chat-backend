@@ -23,6 +23,10 @@ spring:
           uri: ${GAME_SERVICE_URL:http://localhost:3004}
           predicates:
             - Path=/api/game/**,/api/welfare/**
+        - id: chat-video
+          uri: ${VIDEO_SERVICE_URL:http://localhost:3005}
+          predicates:
+            - Path=/api/videos/**,/videos/**
       globalcors:
         cors-configurations:
           '[/**]':

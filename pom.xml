@@ -26,6 +26,7 @@
     <module>chat-user-service</module>
     <module>chat-message-service</module>
     <module>chat-game-service</module>
+    <module>chat-video-service</module>
   </modules>
 
   <properties>

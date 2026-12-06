@@ -12,5 +12,6 @@ spring:
         dialect: org.hibernate.dialect.H2Dialect
   flyway:
     enabled: true
+    encoding: UTF-8
     locations: classpath:db/migration
     baseline-on-migrate: false

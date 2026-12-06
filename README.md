@@ -14,7 +14,8 @@ chat-backend-java
 ├── chat-auth-service    :3001 认证服务：注册/登录 + 内部用户 API（持有 users 表，唯一开启 Flyway）
 ├── chat-user-service    :3002 用户服务：/api/user/*，Feign 调 auth
 ├── chat-message-service :3003 消息服务：消息 + Socket.IO，Feign 调 auth
-└── chat-game-service    :3004 游戏服务：分数/排行，Feign 调 auth
+├── chat-game-service    :3004 游戏服务：分数/排行，Feign 调 auth
+└── chat-video-service   :3005 视频服务：Feed、播放计数、上传与静态播放
 ```
 
 （旧 `chat-server/` 目录为拆分前的单体代码，已从 Maven 构建中移除，保留作历史对照，可安全删除。）
@@ -31,6 +32,7 @@ chat-backend-java
 | `/api/user/**` | chat-user-service:3002 |
 | `/api/messages`、`/api/upload`、`/socket.io`、`/uploads/**` | chat-message-service:3003 |
 | `/api/game/**` | chat-game-service:3004 |
+| `/api/videos/**`、`/videos/**` | chat-video-service:3005 |
 
 跨域服务间调用的目标地址由 `AUTH_SERVICE_URL` 环境变量覆盖，默认 `http://localhost:3001`。
 
@@ -78,6 +80,7 @@ java -jar chat-auth-service/target/chat-auth-service-1.0.0.jar
 java -jar chat-user-service/target/chat-user-service-1.0.0.jar
 java -jar chat-message-service/target/chat-message-service-1.0.0.jar
 java -jar chat-game-service/target/chat-game-service-1.0.0.jar
+java -jar chat-video-service/target/chat-video-service-1.0.0.jar
 java -jar chat-gateway/target/chat-gateway-1.0.0.jar
 ```
 
@@ -111,6 +114,9 @@ API 路径、状态码、请求/响应字段与旧 Node.js 后端完全一致，
 | GET | `/api/game/stats` | 用户最高分与排名 |
 | GET | `/api/welfare/tasks` | 福利任务列表 |
 | GET | `/api/user/notifications` | 通知列表（当前为空实现） |
+| GET | `/api/videos/feed?category=recommend` | 视频 Feed |
+| GET | `/api/videos/{id}/play` | 播放信息并累加播放数 |
+| POST | `/api/videos/upload` | multipart 上传视频（title/category/coverUrl/file） |
 
 新增接口保持同样鉴权规则：除静态图片外均需 JWT；网关已把 `/api/messages/**`、`/api/welfare/**` 分别路由到消息服务和游戏服务。
 
