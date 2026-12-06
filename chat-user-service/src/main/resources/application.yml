@@ -1,0 +1,29 @@
+server:
+  port: 3002
+
+spring:
+  application:
+    name: chat-user-service
+  jackson:
+    property-naming-strategy: SNAKE_CASE
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:chat_app_secret_key_change_in_production_2026}
+    expiration-days: ${JWT_EXPIRATION_DAYS:7}
+
+chat:
+  service:
+    auth:
+      name: chat-auth-service
+      url: ${AUTH_SERVICE_URL:http://localhost:3001}
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+logging:
+  level:
+    com.chat: INFO

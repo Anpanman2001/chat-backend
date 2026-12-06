@@ -1,0 +1,37 @@
+server:
+  port: 3000
+
+spring:
+  application:
+    name: chat-gateway
+  cloud:
+    gateway:
+      routes:
+        - id: chat-auth
+          uri: ${AUTH_SERVICE_URL:http://localhost:3001}
+          predicates:
+            - Path=/api/register,/api/login,/internal/users/**
+        - id: chat-user
+          uri: ${USER_SERVICE_URL:http://localhost:3002}
+          predicates:
+            - Path=/api/user/**
+        - id: chat-message
+          uri: ${MESSAGE_SERVICE_URL:http://localhost:3003}
+          predicates:
+            - Path=/api/messages,/api/upload,/socket.io,/uploads/**
+        - id: chat-game
+          uri: ${GAME_SERVICE_URL:http://localhost:3004}
+          predicates:
+            - Path=/api/game/**
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowed-origin-patterns: "*"
+            allowed-methods: GET, POST, PUT, DELETE, OPTIONS
+            allowed-headers: "*"
+            exposed-headers: ngrok-skip-browser-warning
+            max-age: 3600
+
+logging:
+  level:
+    com.chat: INFO

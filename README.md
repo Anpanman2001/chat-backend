@@ -2,24 +2,37 @@
 
 聊天应用后端，由原 Node.js/Express/MySQL 项目重构而来。
 
-技术栈：Java 21 + Spring Boot 3.5 + Maven 多模块 + PostgreSQL + Flyway + Spring Security + DDD 四层架构。
+技术栈：Java 21 + Spring Boot 3.5 + Spring Cloud Gateway + OpenFeign + Maven 多模块 + PostgreSQL + Flyway + Spring Security + DDD 四层架构。
 
-## 模块结构
+## 模块结构（微服务）
 
 ```
 chat-backend-java
-├── chat-api             对外契约：请求/响应 DTO（com.chat.api.dto）
+├── chat-api             对外契约：DTO（com.chat.api.dto）+ Feign Client（com.chat.api.feign）
 ├── chat-common          技术基础设施库：异常体系、统一错误响应、JWT 工具
-└── chat-server          主服务（可执行）
-    └── src/main/java/com/chat/server
-        ├── interfaces/       HTTP 入口，facade/{域}/XxxApi
-        ├── application/      XxxApplicationService + XxxAssembler
-        ├── domain/           领域实体、仓储端口、领域事件端口（零框架依赖）
-        └── infrastructure/   JPA 适配器、Security、配置、Socket.IO 兼容层
+├── chat-gateway         :3000 统一入口，路由到各微服务（前端只连此端口）
+├── chat-auth-service    :3001 认证服务：注册/登录 + 内部用户 API（持有 users 表，唯一开启 Flyway）
+├── chat-user-service    :3002 用户服务：/api/user/*，Feign 调 auth
+├── chat-message-service :3003 消息服务：消息 + Socket.IO，Feign 调 auth
+└── chat-game-service    :3004 游戏服务：分数/排行，Feign 调 auth
 ```
 
-依赖方向：`interfaces → application → domain ← infrastructure`，领域层不依赖任何框架实现。
-跨域只能依赖 `chat-api` 契约与 `chat-common` 技术库，不直接依赖其他业务实现。
+（旧 `chat-server/` 目录为拆分前的单体代码，已从 Maven 构建中移除，保留作历史对照，可安全删除。）
+
+每个业务服务内部为 DDD 四层：`interfaces → application → domain ← infrastructure`，领域层不依赖框架实现。
+
+**Feign 调用链**：`user` / `message` / `game` 服务通过 `com.chat.api.feign.UserFeignClient` 调用 `chat-auth-service` 的 `/internal/users/**`，查询昵称/头像或更新资料。调用失败时 message/game 服务回退到 JWT 中的用户名，不阻塞主流程。
+
+**网关路由**（端口 3000 不变，前端无需修改）：
+
+| 路径 | 目标服务 |
+| --- | --- |
+| `/api/register`、`/api/login`、`/internal/users/**` | chat-auth-service:3001 |
+| `/api/user/**` | chat-user-service:3002 |
+| `/api/messages`、`/api/upload`、`/socket.io`、`/uploads/**` | chat-message-service:3003 |
+| `/api/game/**` | chat-game-service:3004 |
+
+跨域服务间调用的目标地址由 `AUTH_SERVICE_URL` 环境变量覆盖，默认 `http://localhost:3001`。
 
 接口文档：启动后访问 `/swagger-ui.html`（OpenAPI JSON 在 `/v3/api-docs`）。
 参数校验：DTO 使用 Jakarta Validation 注解，API 入口以 `@Validated` 触发。
@@ -46,26 +59,33 @@ CREATE DATABASE chat_app;
 | `DB_URL` | `jdbc:postgresql://localhost:5432/chat_app` | PostgreSQL 连接串 |
 | `DB_USER` | `postgres` | 数据库用户 |
 | `DB_PASSWORD` | `postgres` | 数据库密码 |
-| `SERVER_PORT` | `3000` | 服务端口，与原后端一致 |
-| `JWT_SECRET` | `chat_app_secret_key_change_in_production_2026` | JWT 密钥，生产环境必须修改 |
+| `JWT_SECRET` | `chat_app_secret_key_change_in_production_2026` | JWT 密钥，各服务必须一致，生产环境必须修改 |
 | `JWT_EXPIRATION_DAYS` | `7` | Token 有效期（天） |
-| `UPLOAD_DIR` | `./uploads` | 图片上传目录 |
+| `UPLOAD_DIR` | `./uploads` | 图片上传目录（message 服务） |
 | `SPRING_PROFILES_ACTIVE` | `local` | `local` / `dev` / `prod` |
+| `AUTH_SERVICE_URL` | `http://localhost:3001` | Feign 调用认证服务的地址 |
 
-3. 编译并运行：
-
-```bash
-mvn clean package
-java -jar chat-server/target/chat-server-1.0.0.jar
-```
-
-开发模式：
+3. 编译（各服务独立 jar）：
 
 ```bash
-mvn spring-boot:run -pl chat-server
+mvn clean package -DskipTests
 ```
 
-Flyway 会在启动时自动执行 `db/migration/V1__init.sql` 建表并写入原有 3 条示例消息。JPA 使用 `ddl-auto: validate`，不会自动改表。
+4. 按顺序启动 5 个服务（可开 5 个终端）：
+
+```bash
+java -jar chat-auth-service/target/chat-auth-service-1.0.0.jar
+java -jar chat-user-service/target/chat-user-service-1.0.0.jar
+java -jar chat-message-service/target/chat-message-service-1.0.0.jar
+java -jar chat-game-service/target/chat-game-service-1.0.0.jar
+java -jar chat-gateway/target/chat-gateway-1.0.0.jar
+```
+
+前端仍只连网关 `http://localhost:3000`，无需改动。
+
+开发模式可用 `mvn spring-boot:run -pl chat-auth-service` 等分别启动。
+
+Flyway 仅在 auth 服务开启，启动时执行 `db/migration/V1__init.sql` 建全部表并写入 3 条示例消息；其他服务 `ddl-auto: validate` 不建表。
 
 ## 前端兼容性
 
