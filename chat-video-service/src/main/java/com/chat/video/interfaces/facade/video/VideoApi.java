@@ -41,13 +41,15 @@ public class VideoApi {
                            @RequestParam @NotBlank String title,
                            @RequestParam(required = false, defaultValue = "recommend") String category,
                            @RequestParam(required = false) String coverUrl,
-                           @RequestParam("file") MultipartFile file) {
+                           @RequestParam("file") MultipartFile file,
+                           @RequestParam(required = false) MultipartFile cover) {
         return videoApplicationService.upload(
                 title,
                 category,
                 currentUser == null ? null : currentUser.username(),
                 coverUrl,
-                file
+                file,
+                cover
         );
     }
 }

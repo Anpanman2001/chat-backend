@@ -16,20 +16,40 @@ public class VideoFileStorage {
     @Value("${app.upload.dir:./uploads}")
     private String uploadDir;
 
-    public String save(MultipartFile file) {
+    public record StoredFile(String url, Path path) {}
+
+    public StoredFile save(MultipartFile file) {
         if (file.isEmpty()) throw new IllegalArgumentException("视频文件不能为空");
-        String original = file.getOriginalFilename() == null ? "clip.mp4" : file.getOriginalFilename();
-        String extension = original.contains(".")
-                ? original.substring(original.lastIndexOf('.')).toLowerCase(Locale.ROOT)
-                : ".mp4";
+        String extension = extensionOf(file, ".mp4");
+        Path dir = Path.of(uploadDir, "videos").toAbsolutePath();
         String filename = UUID.randomUUID() + extension;
+        Path target = write(file, dir, filename);
+        return new StoredFile("/videos/" + filename, target);
+    }
+
+    public String saveCover(MultipartFile cover) {
+        if (cover == null || cover.isEmpty()) return null;
+        String extension = extensionOf(cover, ".jpg");
+        Path dir = Path.of(uploadDir, "videos", "generated-covers").toAbsolutePath();
+        String filename = UUID.randomUUID() + extension;
+        write(cover, dir, filename);
+        return "/videos/generated-covers/" + filename;
+    }
+
+    private String extensionOf(MultipartFile file, String fallback) {
+        String original = file.getOriginalFilename() == null ? "" : file.getOriginalFilename();
+        if (!original.contains(".")) return fallback;
+        return original.substring(original.lastIndexOf('.')).toLowerCase(Locale.ROOT);
+    }
+
+    private Path write(MultipartFile file, Path dir, String filename) {
         try {
-            Path dir = Path.of(uploadDir, "videos").toAbsolutePath();
             Files.createDirectories(dir);
-            file.transferTo(dir.resolve(filename));
+            Path target = dir.resolve(filename);
+            file.transferTo(target);
+            return target;
         } catch (IOException e) {
-            throw new IllegalStateException("视频保存失败", e);
+            throw new IllegalStateException("文件保存失败", e);
         }
-        return "/videos/" + filename;
     }
 }

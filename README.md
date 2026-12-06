@@ -116,7 +116,7 @@ API 路径、状态码、请求/响应字段与旧 Node.js 后端完全一致，
 | GET | `/api/user/notifications` | 通知列表（当前为空实现） |
 | GET | `/api/videos/feed?category=recommend` | 视频 Feed |
 | GET | `/api/videos/{id}/play` | 播放信息并累加播放数 |
-| POST | `/api/videos/upload` | multipart 上传视频（title/category/coverUrl/file） |
+| POST | `/api/videos/upload` | multipart 上传视频（title/category/file，可选 cover 或 coverUrl；未提供封面时服务端自动抽取首帧） |
 
 新增接口保持同样鉴权规则：除静态图片外均需 JWT；网关已把 `/api/messages/**`、`/api/welfare/**` 分别路由到消息服务和游戏服务。
 

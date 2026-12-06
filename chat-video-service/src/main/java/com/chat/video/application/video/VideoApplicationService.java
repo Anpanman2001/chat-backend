@@ -3,6 +3,7 @@ package com.chat.video.application.video;
 import com.chat.api.dto.response.VideoDto;
 import com.chat.video.domain.video.Video;
 import com.chat.video.domain.video.VideoRepository;
+import com.chat.video.infrastructure.storage.VideoCoverGenerator;
 import com.chat.video.infrastructure.storage.VideoFileStorage;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -18,6 +19,7 @@ public class VideoApplicationService {
 
     private final VideoRepository videoRepository;
     private final VideoFileStorage fileStorage;
+    private final VideoCoverGenerator coverGenerator;
 
     public List<VideoDto> getFeed(String category) {
         return videoRepository.findFeed(category, 50).stream()
@@ -44,13 +46,21 @@ public class VideoApplicationService {
                 .build());
     }
 
-    public VideoDto upload(String title, String category, String author, String coverUrl, MultipartFile file) {
-        String url = fileStorage.save(file);
+    public VideoDto upload(String title, String category, String author, String coverUrl,
+                           MultipartFile file, MultipartFile cover) {
+        VideoFileStorage.StoredFile stored = fileStorage.save(file);
+        String resolvedCover = coverUrl;
+        if (cover != null && !cover.isEmpty()) {
+            resolvedCover = fileStorage.saveCover(cover);
+        }
+        if (resolvedCover == null || resolvedCover.isBlank()) {
+            resolvedCover = coverGenerator.generateFirstFrame(stored.path());
+        }
         Video saved = videoRepository.save(Video.builder()
                 .title(title)
                 .category(category == null || category.isBlank() ? "recommend" : category)
-                .coverUrl(coverUrl)
-                .videoUrl(url)
+                .coverUrl(resolvedCover)
+                .videoUrl(stored.url())
                 .author(author == null || author.isBlank() ? "匿名 UP" : author)
                 .durationSeconds(0)
                 .build());
