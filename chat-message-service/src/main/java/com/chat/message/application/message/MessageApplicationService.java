@@ -1,7 +1,9 @@
 package com.chat.message.application.message;
 
 import com.chat.api.dto.request.SendMessageRequest;
+import com.chat.api.dto.response.AiSummaryDto;
 import com.chat.api.dto.response.MessageDto;
+import com.chat.api.dto.response.SessionSummaryDto;
 import com.chat.api.dto.response.UserInfo;
 import com.chat.api.feign.UserFeignClient;
 import com.chat.common.exception.BusinessException;
@@ -12,7 +14,10 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -24,6 +29,37 @@ public class MessageApplicationService {
 
     public List<MessageDto> getRecentMessages() {
         return messageRepository.findRecent(100).stream().map(MessageAssembler::toDto).toList();
+    }
+
+    public List<SessionSummaryDto> getSessions(Long currentUserId) {
+        Map<Long, SessionSummaryDto> sessions = new LinkedHashMap<>();
+        for (Message message : messageRepository.findRecent(100)) {
+            long userId;
+            try {
+                userId = Long.parseLong(message.getUserId());
+            } catch (NumberFormatException ignored) {
+                continue;
+            }
+            if (userId == currentUserId) continue;
+            String nickname = message.getSenderNickname() != null
+                    ? message.getSenderNickname()
+                    : message.getUserName();
+            String lastMessage = message.getText() != null
+                    ? message.getText()
+                    : (message.getImageUrl() != null ? "[图片]" : "");
+            sessions.putIfAbsent(userId, new SessionSummaryDto(
+                    userId, nickname, lastMessage, message.getCreatedAt(), 0));
+        }
+        return List.copyOf(sessions.values());
+    }
+
+    public AiSummaryDto getAiSummary() {
+        List<Message> recent = messageRepository.findRecent(5);
+        String summary = recent.stream()
+                .map(message -> message.getUserName() + ": " +
+                        (message.getText() != null ? message.getText() : "[图片]"))
+                .collect(Collectors.joining("；"));
+        return new AiSummaryDto(summary.isEmpty() ? "暂无消息" : summary, recent.size());
     }
 
     public MessageDto sendMessage(Long currentUserId, String currentUsername, SendMessageRequest request) {

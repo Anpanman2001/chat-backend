@@ -1,7 +1,9 @@
 package com.chat.message.interfaces.facade.message;
 
 import com.chat.api.dto.request.SendMessageRequest;
+import com.chat.api.dto.response.AiSummaryDto;
 import com.chat.api.dto.response.MessageDto;
+import com.chat.api.dto.response.SessionSummaryDto;
 import com.chat.message.application.message.MessageApplicationService;
 import com.chat.message.infrastructure.security.AuthenticatedUser;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -29,6 +31,17 @@ public class MessageApi {
     @GetMapping
     public List<MessageDto> getMessages() {
         return messageApplicationService.getRecentMessages();
+    }
+
+    @GetMapping("/sessions")
+    public List<SessionSummaryDto> getSessions(
+            @AuthenticationPrincipal AuthenticatedUser currentUser) {
+        return messageApplicationService.getSessions(currentUser.id());
+    }
+
+    @GetMapping("/ai-summary")
+    public AiSummaryDto getAiSummary() {
+        return messageApplicationService.getAiSummary();
     }
 
     @PostMapping

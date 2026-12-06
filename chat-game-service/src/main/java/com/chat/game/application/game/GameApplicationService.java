@@ -2,6 +2,7 @@ package com.chat.game.application.game;
 
 import com.chat.common.exception.BusinessException;
 import com.chat.api.dto.request.ScoreRequest;
+import com.chat.api.dto.response.GameStatsDto;
 import com.chat.api.dto.response.LeaderboardEntry;
 import com.chat.api.dto.response.MyRankResponse;
 import com.chat.api.dto.response.ScoreSubmitResponse;
@@ -64,5 +65,10 @@ public class GameApplicationService {
         int score = maxScore == null ? 0 : maxScore;
         long better = gameScoreRepository.countUsersWithScoreGreaterThan(maxScore == null ? 0 : maxScore);
         return new MyRankResponse((int) better + 1, score);
+    }
+
+    public GameStatsDto getStats(Long userId) {
+        MyRankResponse rank = getMyRank(userId);
+        return new GameStatsDto(rank.score(), rank.rank());
     }
 }

@@ -18,11 +18,11 @@ spring:
         - id: chat-message
           uri: ${MESSAGE_SERVICE_URL:http://localhost:3003}
           predicates:
-            - Path=/api/messages,/api/upload,/socket.io,/uploads/**
+            - Path=/api/messages,/api/messages/**,/api/upload,/socket.io,/uploads/**
         - id: chat-game
           uri: ${GAME_SERVICE_URL:http://localhost:3004}
           predicates:
-            - Path=/api/game/**
+            - Path=/api/game/**,/api/welfare/**
       globalcors:
         cors-configurations:
           '[/**]':

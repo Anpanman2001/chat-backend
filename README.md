@@ -105,6 +105,13 @@ API 路径、状态码、请求/响应字段与旧 Node.js 后端完全一致，
 | GET | `/api/game/leaderboard` | 排行榜前 10 |
 | GET | `/api/game/my-rank` | 我的排名 |
 | GET | `/uploads/**` | 静态图片 |
+| GET | `/api/messages/ai-summary` | 最近消息速览（AI 摘要占位实现） |
+| GET | `/api/messages/sessions` | 会话列表与未读数 |
+| GET | `/api/game/stats` | 用户最高分与排名 |
+| GET | `/api/welfare/tasks` | 福利任务列表 |
+| GET | `/api/user/notifications` | 通知列表（当前为空实现） |
+
+新增接口保持同样鉴权规则：除静态图片外均需 JWT；网关已把 `/api/messages/**`、`/api/welfare/**` 分别路由到消息服务和游戏服务。
 
 错误响应统一为 `{"error": "..."}`；缺少 token 返回 401，token 无效返回 403，与旧后端行为一致。
 

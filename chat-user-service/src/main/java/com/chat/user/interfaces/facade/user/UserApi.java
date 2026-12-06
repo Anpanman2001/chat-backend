@@ -3,6 +3,7 @@ package com.chat.user.interfaces.facade.user;
 import com.chat.api.dto.request.AvatarRequest;
 import com.chat.api.dto.request.NicknameRequest;
 import com.chat.api.dto.response.AvatarResponse;
+import com.chat.api.dto.response.NotificationDto;
 import com.chat.api.dto.response.UserInfo;
 import com.chat.user.application.user.UserApplicationService;
 import com.chat.user.infrastructure.security.AuthenticatedUser;
@@ -16,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
 import java.util.Map;
 
 @Tag(name = "用户")
@@ -41,5 +43,10 @@ public class UserApi {
     public AvatarResponse updateAvatar(@AuthenticationPrincipal AuthenticatedUser currentUser,
                                        @Validated @RequestBody AvatarRequest request) {
         return userApplicationService.updateAvatar(currentUser.id(), request);
+    }
+
+    @GetMapping("/notifications")
+    public List<NotificationDto> getNotifications() {
+        return List.of();
     }
 }

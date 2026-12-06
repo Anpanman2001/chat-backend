@@ -1,6 +1,7 @@
 package com.chat.game.interfaces.facade.game;
 
 import com.chat.api.dto.request.ScoreRequest;
+import com.chat.api.dto.response.GameStatsDto;
 import com.chat.api.dto.response.LeaderboardEntry;
 import com.chat.api.dto.response.MyRankResponse;
 import com.chat.api.dto.response.ScoreSubmitResponse;
@@ -43,5 +44,10 @@ public class GameApi {
     @GetMapping("/my-rank")
     public MyRankResponse getMyRank(@AuthenticationPrincipal AuthenticatedUser currentUser) {
         return gameApplicationService.getMyRank(currentUser.id());
+    }
+
+    @GetMapping("/stats")
+    public GameStatsDto getStats(@AuthenticationPrincipal AuthenticatedUser currentUser) {
+        return gameApplicationService.getStats(currentUser.id());
     }
 }
