@@ -73,7 +73,7 @@ CREATE DATABASE chat_app;
 mvn clean package -DskipTests
 ```
 
-4. 按顺序启动 5 个服务（可开 5 个终端）：
+4. 按顺序启动 6 个服务（可开 6 个终端）：
 
 ```bash
 java -jar chat-auth-service/target/chat-auth-service-1.0.0.jar
@@ -88,7 +88,19 @@ java -jar chat-gateway/target/chat-gateway-1.0.0.jar
 
 开发模式可用 `mvn spring-boot:run -pl chat-auth-service` 等分别启动。
 
-Flyway 仅在 auth 服务开启，启动时执行 `db/migration/V1__init.sql` 建全部表并写入 3 条示例消息；其他服务 `ddl-auto: validate` 不建表。
+Flyway 仅在 auth 服务开启，启动时依次执行 `V1__init.sql`（建表与示例消息）、`V2__create_conversation_unread.sql`、`V3__create_videos.sql`（视频表与示例数据）、`V4__update_video_covers.sql`（本地封面）、`V5__fix_video_seed_text.sql`（修正示例文本编码）；其他服务 `ddl-auto: validate` 不建表。
+
+## 服务状态自检
+
+```powershell
+Get-NetTCPConnection -State Listen |
+  Where-Object { $_.LocalPort -ge 3000 -and $_.LocalPort -le 3005 } |
+  Select-Object LocalPort, OwningProcess
+
+Invoke-WebRequest http://localhost:3000/videos/covers/cover-1.png
+```
+
+预期 `3000–3005` 全部在监听，且网关静态封面返回 `200`。根路径返回 `401`（服务受 JWT 保护）或 `404`（未定义首页路由）属于正常现象；如果端口缺失，说明对应服务未启动或端口冲突。
 
 ## 前端兼容性
 
