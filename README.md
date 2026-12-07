@@ -73,16 +73,24 @@ CREATE DATABASE chat_app;
 mvn clean package -DskipTests
 ```
 
-4. 按顺序启动 6 个服务（可开 6 个终端）：
+4. 启动 6 个服务：打开 6 个 PowerShell 窗口，每个窗口先执行：
 
-```bash
-java -jar chat-auth-service/target/chat-auth-service-1.0.0.jar
-java -jar chat-user-service/target/chat-user-service-1.0.0.jar
-java -jar chat-message-service/target/chat-message-service-1.0.0.jar
-java -jar chat-game-service/target/chat-game-service-1.0.0.jar
-java -jar chat-video-service/target/chat-video-service-1.0.0.jar
-java -jar chat-gateway/target/chat-gateway-1.0.0.jar
+```powershell
+Set-Location 'D:\WorkSpace\Flutter\chat\chat-backend-java'
 ```
+
+再分别启动一个服务（每个命令会占住窗口，不要在同一窗口顺序执行）：
+
+```powershell
+E:\env\java\bin\java.exe -jar chat-auth-service\target\chat-auth-service-1.0.0.jar
+E:\env\java\bin\java.exe -jar chat-user-service\target\chat-user-service-1.0.0.jar
+E:\env\java\bin\java.exe -jar chat-message-service\target\chat-message-service-1.0.0.jar
+E:\env\java\bin\java.exe -jar chat-game-service\target\chat-game-service-1.0.0.jar
+E:\env\java\bin\java.exe -jar chat-video-service\target\chat-video-service-1.0.0.jar
+E:\env\java\bin\java.exe -jar chat-gateway\target\chat-gateway-1.0.0.jar
+```
+
+> 不要直接用 PATH 里的 `java`。当前环境的 `PATH` 可能指向另一个 JDK，会出现命令瞬间返回提示符、服务实际没启动的情况。请统一使用 `E:\env\java\bin\java.exe`。正常启动约 12 秒后会输出 Spring Boot 日志和 `Started ...Application`，窗口保持不关闭即表示服务在运行。
 
 前端仍只连网关 `http://localhost:3000`，无需改动。
 
