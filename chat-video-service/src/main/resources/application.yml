@@ -34,6 +34,9 @@ app:
     expiration-days: ${JWT_EXPIRATION_DAYS:7}
   upload:
     dir: ${UPLOAD_DIR:./uploads}
+  ffmpeg:
+    enabled: ${VIDEO_FFMPEG_ENABLED:true}
+    path: ${VIDEO_FFMPEG_PATH:ffmpeg}
 
 springdoc:
   api-docs:

@@ -1,5 +1,6 @@
 package com.chat.video.infrastructure.storage;
 
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.multipart.MultipartFile;
@@ -11,7 +12,10 @@ import java.util.Locale;
 import java.util.UUID;
 
 @Component
+@RequiredArgsConstructor
 public class VideoFileStorage {
+
+    private final VideoNormalizer normalizer;
 
     @Value("${app.upload.dir:./uploads}")
     private String uploadDir;
@@ -24,7 +28,7 @@ public class VideoFileStorage {
         Path dir = Path.of(uploadDir, "videos").toAbsolutePath();
         String filename = UUID.randomUUID() + extension;
         Path target = write(file, dir, filename);
-        return new StoredFile("/videos/" + filename, target);
+        return new StoredFile("/videos/" + filename, normalizer.normalize(target));
     }
 
     public String saveCover(MultipartFile cover) {
