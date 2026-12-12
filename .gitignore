@@ -3,5 +3,6 @@ target/
 *.iml
 .env
 uploads/
+logs/
 *.log
 .DS_Store
